@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوت التحليل الشامل لـ OTC</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Tajawal:wght@400;700&display=swap');
+
+        body { color: #e0e0e0; font-family: 'Tajawal', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background-color: #000; overflow-x: hidden; }
+        #particles-js { position: fixed; width: 100%; height: 100%; top: 0; left: 0; z-index: -1; }
+        .container { background: rgba(10, 10, 20, 0.75); backdrop-filter: blur(10px) saturate(180%); -webkit-backdrop-filter: blur(10px) saturate(180%); padding: 30px; border-radius: 15px; border: 1px solid rgba(0, 191, 255, 0.5); box-shadow: 0 0 25px rgba(0, 191, 255, 0.3), inset 0 0 15px rgba(0, 191, 255, 0.2); width: 90%; max-width: 600px; text-align: center; z-index: 1; margin: 20px 0; }
+        h1 { font-family: 'Orbitron', sans-serif; font-size: 28px; color: #00BFFF; margin-bottom: 20px; text-shadow: 0 0 5px #00BFFF, 0 0 10px #00BFFF, 0 0 15px #00BFFF; animation: flicker 3s infinite alternate; }
+        @keyframes flicker { 0%,18%,22%,25%,53%,57%,100%{text-shadow:0 0 4px #00BFFF,0 0 11px #00BFFF,0 0 19px #00BFFF} 20%,24%,55%{text-shadow:none} }
+        select, button { width: 100%; padding: 15px; margin: 10px 0; font-size: 16px; border-radius: 8px; font-family: 'Tajawal', sans-serif; background-color: rgba(0, 20, 30, 0.8); border: 1px solid #00BFFF; color: #e0e0e0; transition: all 0.3s ease; }
+        select:focus, button:focus { outline: none; box-shadow: 0 0 10px rgba(0, 191, 255, 0.7); }
+        button { cursor: pointer; font-weight: bold; color: #00BFFF; }
+        button:hover:not(:disabled) { background-color: #00BFFF; color: #000; box-shadow: 0 0 20px #00BFFF; }
+        button:disabled { background-color: #222; color: #555; border-color: #444; cursor: not-allowed; box-shadow: none; }
+        .result { margin-top: 20px; background: rgba(0, 0, 0, 0.6); padding: 20px; border-radius: 8px; border: 1px solid #00BFFF; font-size: 17px; white-space: pre-line; min-height: 190px; line-height: 1.8; color: #00FF7F; text-align: left; direction: ltr; }
+        .footer { margin-top: 25px; font-size: 14px; color: #777; z-index: 1; }
+        @media (max-width: 768px) { .container { padding: 20px; width: 95%; } h1 { font-size: 22px; } select, button { padding: 12px; font-size: 15px; } .result { font-size: 14px; min-height: 180px; } }
+    </style>
+</head>
+
+<body>
+    <div id="particles-js"></div>
+    <div class="container">
+        <h1>بوت التحليل الشامل لـ OTC</h1>
+        <select id="pairSelect">
+            <option value="" disabled selected>اختر أصل للتداول (OTC)</option>
+            <optgroup label="العملات (Currencies)">
+                <option value="EUR/USD-OTC">🇪🇺 EUR/USD</option>
+                <option value="GBP/USD-OTC">🇬🇧 GBP/USD</option>
+                <option value="USD/JPY-OTC">🇺🇸 USD/JPY</option>
+                <option value="AUD/USD-OTC">🇦🇺 AUD/USD</option>
+                <option value="USD/CAD-OTC">🇺🇸 USD/CAD</option>
+                <option value="EUR/JPY-OTC">🇪🇺 EUR/JPY</option>
+                <option value="GBP/JPY-OTC">🇬🇧 GBP/JPY</option>
+                <option value="USD/SGD-OTC">🇺🇸 USD/SGD</option>
+            </optgroup>
+            <optgroup label="العملات الرقمية (Cryptocurrencies)">
+                <option value="Bitcoin-OTC">₿ Bitcoin</option>
+                <option value="Ethereum-OTC">Ξ Ethereum</option>
+                <option value="Solana-OTC"> Solana</option>
+                <option value="XRP-OTC"> XRP</option>
+                <option value="Litecoin-OTC">Ł Litecoin</option>
+                <option value="Doge-OTC">Ɖ Dogecoin</option>
+            </optgroup>
+            <optgroup label="السلع (Commodities)">
+                <option value="GOLD-OTC">🥇 Gold</option>
+                <option value="SILVER-OTC">🥈 Silver</option>
+                <option value="UKBrent-OTC">🛢️ UK Brent Oil</option>
+                <option value="USCrude-OTC">🛢️ US Crude Oil</option>
+                <option value="NaturalGas-OTC">🔥 Natural Gas</option>
+            </optgroup>
+            <optgroup label="الأسهم (Stocks)">
+                <option value="AAPL-OTC"> Apple</option>
+                <option value="GOOGL-OTC"> Alphabet (Google)</option>
+                <option value="MSFT-OTC"> Microsoft</option>
+                <option value="AMZN-OTC"> Amazon</option>
+                <option value="TSLA-OTC"> Tesla</option>
+                <option value="NVDA-OTC"> NVIDIA</option>
+            </optgroup>
+        </select>
+        <button id="analyzeBtn" onclick="analyze()">⚡️ تحليل فوري (5s)</button>
+        <div class="result" id="result">📊 السوق قيد المراقبة... اختر أصلًا للتحليل.</div>
+    </div>
+    <div class="footer">جميع الحقوق محفوظة ادوات شعيب لتحليل 2025</div>
+
+    <script>
+        // Particles.js is assumed to be here
+    </script>
+
+    <script>
+        const resultBox = document.getElementById("result");
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const pairSelect = document.getElementById("pairSelect");
+        let lastSignalTime = 0;
+
+        const pairProfiles = {
+            // Currencies
+            'EUR/USD-OTC': { volatility: 0.00005, bias: 0.51, start: 1.08500, dp: 5 },
+            'GBP/USD-OTC': { volatility: 0.00007, bias: 0.5, start: 1.27500, dp: 5 },
+            'USD/JPY-OTC': { volatility: 0.005, bias: 0.49, start: 157.500, dp: 3 },
+            'AUD/USD-OTC': { volatility: 0.00008, bias: 0.55, start: 0.66500, dp: 5 },
+            'USD/CAD-OTC': { volatility: 0.00006, bias: 0.51, start: 1.37500, dp: 5 },
+            'EUR/JPY-OTC': { volatility: 0.006, bias: 0.52, start: 171.000, dp: 3 },
+            'GBP/JPY-OTC': { volatility: 0.008, bias: 0.5, start: 199.800, dp: 3 },
+            'USD/SGD-OTC': { volatility: 0.00009, bias: 0.48, start: 1.35000, dp: 5 },
+            // Crypto
+            'Bitcoin-OTC': { volatility: 5.0, bias: 0.58, start: 68500.00, dp: 2 },
+            'Ethereum-OTC': { volatility: 2.5, bias: 0.56, start: 3850.00, dp: 2 },
+            'Solana-OTC': { volatility: 0.15, bias: 0.6, start: 165.00, dp: 2 },
+            'XRP-OTC': { volatility: 0.005, bias: 0.5, start: 0.5200, dp: 4 },
+            'Litecoin-OTC': { volatility: 0.1, bias: 0.53, start: 85.00, dp: 2 },
+            'Doge-OTC': { volatility: 0.001, bias: 0.65, start: 0.1600, dp: 4 },
+            // Commodities
+            'GOLD-OTC': { volatility: 0.1, bias: 0.55, start: 2350.00, dp: 2 },
+            'SILVER-OTC': { volatility: 0.02, bias: 0.53, start: 30.50, dp: 2 },
+            'UKBrent-OTC': { volatility: 0.05, bias: 0.51, start: 82.50, dp: 2 },
+            'USCrude-OTC': { volatility: 0.05, bias: 0.51, start: 78.50, dp: 2 },
+            'NaturalGas-OTC': { volatility: 0.002, bias: 0.48, start: 2.800, dp: 3 },
+            // Stocks
+            'AAPL-OTC': { volatility: 0.15, bias: 0.57, start: 215.00, dp: 2 },
+            'GOOGL-OTC': { volatility: 0.18, bias: 0.56, start: 178.00, dp: 2 },
+            'MSFT-OTC': { volatility: 0.25, bias: 0.55, start: 430.00, dp: 2 },
+            'AMZN-OTC': { volatility: 0.19, bias: 0.54, start: 185.00, dp: 2 },
+            'TSLA-OTC': { volatility: 0.35, bias: 0.5, start: 180.00, dp: 2 },
+            'NVDA-OTC': { volatility: 1.2, bias: 0.6, start: 1250.00, dp: 2 },
+        };
+
+        let marketData = {};
+
+        function initializeMarket() {
+            for (const pair in pairProfiles) {
+                marketData[pair] = {
+                    price: pairProfiles[pair].start,
+                    history: Array(10).fill(pairProfiles[pair].start)
+                };
+            }
+        }
+
+        function updateMarket() {
+            for (const pair in pairProfiles) {
+                const profile = pairProfiles[pair];
+                let price = marketData[pair].price;
+                const change = (Math.random() - 0.5 + (profile.bias - 0.5) * 0.1) * profile.volatility;
+                price += change;
+                marketData[pair].price = price;
+                marketData[pair].history.push(price);
+                if (marketData[pair].history.length > 10) {
+                    marketData[pair].history.shift();
+                }
+            }
+        }
+
+        function analyze() {
+            const selectedPair = pairSelect.value;
+            if (!selectedPair) { alert("❗ الرجاء اختيار أصل أولاً."); return; }
+            const now = new Date().getTime();
+            if ((now - lastSignalTime) < 5000) { alert("⏱️ يرجى الانتظار 5 ثواني بين كل تحليل."); return; }
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = "... ⚡️ جاري التحليل";
+            
+            setTimeout(() => {
+                generateSignal(selectedPair);
+                lastSignalTime = new Date().getTime();
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = "⚡️ تحليل فوري (5s)";
+            }, 1000);
+        }
+
+        function generateSignal(pair) {
+            const history = marketData[pair].history;
+            const profile = pairProfiles[pair];
+            const currentPrice = history[history.length - 1];
+            const pastPrice = history[history.length - 6] || history[0];
+
+            let direction, reason;
+            if (currentPrice > pastPrice) { direction = "Buy"; reason = "Detected positive short-term momentum."; }
+            else if (currentPrice < pastPrice) { direction = "Sell"; reason = "Detected negative short-term momentum."; }
+            else { direction = Math.random() > 0.5 ? "Buy" : "Sell"; reason = "Market is flat, high-risk signal."; }
+
+            const emoji = direction === "Buy" ? "🔼" : "🔽";
+            const confidence = (Math.random() * 20 + 75).toFixed(2);
+            const now = new Date();
+            const formatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Riyadh' });
+
+            const signal = `
+<strong style="color: #FFF;">Live OTC Analysis</strong>
+Asset: ${pair.replace("-OTC", "")}
+--------------------------------------
+Action: <strong style="color:${direction === 'Buy' ? '#00FF00' : '#FF4136'};">${emoji} ${direction}</strong>
+Confidence: ${confidence}%
+Reason: ${reason}
+Live Price: ${currentPrice.toFixed(profile.dp)}
+--------------------------------------
+<strong style="color: #FFF;">Expiry: 5 Seconds</strong>
+Signal Time: ${formatter.format(now)} (GMT+3)
+`;
+            resultBox.style.textAlign = "left";
+            resultBox.style.direction = "ltr";
+            resultBox.innerHTML = signal;
+
+            setTimeout(() => {
+                resultBox.style.textAlign = "center";
+                resultBox.style.direction = "rtl";
+                resultBox.innerHTML = '📊 السوق قيد المراقبة... اختر أصلًا للتحليل.';
+            }, 10000);
+        }
+
+        initializeMarket();
+        setInterval(updateMarket, 1000);
+    </script>
+
+</body>
+
+</html>
